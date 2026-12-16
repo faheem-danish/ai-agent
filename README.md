@@ -8,6 +8,7 @@ The code for week 8 of the FDE Program. We build an AI agent in Python, one lect
 | --- | --- |
 | `00-starter` | The starting point: a chat page and a small server. The agent only repeats what you say. |
 | `01-intro-to-agents` | Lecture 1 finished: the server sends your message to a model and returns its reply. |
+| `my-agent` | A Gemini chat agent with its own system prompt. Use `cd my-agent` in the steps below to run it. |
 
 Each folder is a complete project that runs on its own.
 
