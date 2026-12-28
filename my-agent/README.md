@@ -1,4 +1,4 @@
-# Week 8 · AI agent from scratch
+# My AI Agent
 
 This project pairs a FastAPI server with a React chat page. Gemini selects tools in a bounded loop, receives their results, and streams its answer. The browser sends conversation history with later messages. The server clears older tool results and summarizes older chat messages when their estimated size crosses the context budget.
 
