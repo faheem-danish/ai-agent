@@ -68,12 +68,15 @@ def stream_model(
             case "interaction.completed":
                 status = event.interaction.status
                 usage = event.interaction.usage
-                print(
-                    f"[{status}, {usage.total_input_tokens} in, "
-                    f"{usage.total_thought_tokens} thinking, "
-                    f"{usage.total_output_tokens} out]",
-                    flush=True,
-                )
+                if usage is None:
+                    print(f"[{status}]", flush=True)
+                else:
+                    print(
+                        f"[{status}, {usage.total_input_tokens} in, "
+                        f"{usage.total_thought_tokens} thinking, "
+                        f"{usage.total_output_tokens} out]",
+                        flush=True,
+                    )
             case "error":
                 raise RuntimeError(f"The model failed: {event.error.message}")
 

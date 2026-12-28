@@ -49,3 +49,10 @@ def test_empty_summary_preserves_history():
     history = [{"role": "user", "text": "More text " * 10_000}] * 7
 
     assert context.shorten_history(history, lambda old: " ") == history
+
+
+def test_preserving_the_newest_result_can_exceed_the_soft_budget(monkeypatch):
+    monkeypatch.setattr(context, "MAX_TOKENS", 100)
+    steps = [result("1", "a" * 1_000)]
+    assert context.estimate_tokens(steps) > context.MAX_TOKENS
+    assert context.clear_old_results(steps) == steps

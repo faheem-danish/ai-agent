@@ -43,7 +43,7 @@ def test_long_file_is_cut(workspace):
     (workspace / "long.txt").write_text(prefix + "b", encoding="utf-8")
     result = execute_tool("read_file", {"path": "long.txt"})
 
-    assert result == f"{prefix}\n\n(Cut: this is the first {files.MAX_CHARS} of {files.MAX_CHARS + 1} characters)"
+    assert result == f"{prefix}\n\n(Cut: showing the first {files.MAX_CHARS} characters)"
 
 
 def test_append_keeps_existing_text(workspace):
@@ -99,3 +99,24 @@ def test_cannot_leave_the_workspace(workspace, kind):
     assert "outside the workspace" in execute_tool("append_file", {"path": path, "content": "x"})
     assert "outside the workspace" in execute_tool("delete_file", {"path": path})
     assert secret.read_text(encoding="utf-8") == "the key"
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows-specific filenames")
+@pytest.mark.parametrize("path", ["NUL.txt", "notes.txt:stream"])
+def test_rejects_reserved_windows_path(path):
+    assert "reserved Windows path" in execute_tool("write_file", {"path": path, "content": "x"})
+
+
+def test_delete_refuses_a_symlink_to_another_workspace_file(workspace):
+    target = workspace / "keep.txt"
+    target.write_text("Keep this file", encoding="utf-8")
+    link = workspace / "remove.txt"
+    try:
+        link.symlink_to(target)
+    except OSError as error:
+        if getattr(error, "winerror", None) == 1314:
+            pytest.skip("Windows did not grant permission to create symbolic links")
+        raise
+    assert execute_tool("delete_file", {"path": "remove.txt"}) == "Cannot delete a symbolic link: remove.txt"
+    assert link.is_symlink()
+    assert target.read_text(encoding="utf-8") == "Keep this file"

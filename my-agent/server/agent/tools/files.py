@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 from agent.tools.tool import Tool
 
 # The only folder the agent can touch: workspace/, next to server/.
-WORKSPACE = (Path(__file__).parents[3] / "workspace").resolve()
+WORKSPACE = Path(__file__).resolve().parents[3] / "workspace"
 
 # A long file costs tokens in every round that follows, so we cut it here.
 MAX_CHARS = 20_000
@@ -15,7 +15,12 @@ MAX_CHARS = 20_000
 # Every file tool goes through here first. resolve() works out where a path
 # really leads, following any ".." and links, and only then do we check it.
 def safe_path(path: str) -> Path:
-    full_path = (WORKSPACE / path).resolve()
+    relative = Path(path)
+    if relative.anchor:
+        raise ValueError(f"{path} is outside the workspace; use a relative path")
+    if os.name == "nt" and any(os.path.isreserved(part) for part in relative.parts):
+        raise ValueError(f"{path} contains a reserved Windows path")
+    full_path = (WORKSPACE / relative).resolve()
     if not full_path.is_relative_to(WORKSPACE):
         raise ValueError(f"{path} is outside the workspace, so you can't use it")
     if os.name == "nt" and os.path.isreserved(full_path.relative_to(WORKSPACE)):
@@ -34,7 +39,7 @@ def list_files(args: ListFilesArgs) -> str:
     names = []
     for item in folder.iterdir():
         try:
-            target = safe_path(str(item))
+            target = safe_path(str(item.relative_to(WORKSPACE)))
         except ValueError:
             continue
         names.append(f"{item.name}/" if target.is_dir() else item.name)
@@ -49,9 +54,10 @@ def read_file(args: ReadFileArgs) -> str:
     file = safe_path(args.path)
     if not file.is_file():
         return f"There is no file called {args.path}"
-    text = file.read_text(encoding="utf-8")
+    with file.open(encoding="utf-8") as opened:
+        text = opened.read(MAX_CHARS + 1)
     if len(text) > MAX_CHARS:
-        return f"{text[:MAX_CHARS]}\n\n(Cut: this is the first {MAX_CHARS} of {len(text)} characters)"
+        return f"{text[:MAX_CHARS]}\n\n(Cut: showing the first {MAX_CHARS} characters)"
     return text or "The file is empty"
 
 
@@ -63,7 +69,7 @@ class WriteFileArgs(BaseModel):
 def write_file(args: WriteFileArgs) -> str:
     file = safe_path(args.path)
     file.parent.mkdir(parents=True, exist_ok=True)
-    file.write_text(args.content, encoding="utf-8")
+    file.write_text(args.content, encoding="utf-8", newline="")
     return f"Wrote {len(args.content)} characters to {args.path}"
 
 
@@ -76,7 +82,7 @@ def append_file(args: AppendFileArgs) -> str:
     file = safe_path(args.path)
     if not file.is_file():
         return f"There is no file called {args.path}"
-    with file.open("a", encoding="utf-8") as opened:
+    with file.open("a", encoding="utf-8", newline="") as opened:
         opened.write(args.content)
     return f"Added {len(args.content)} characters to {args.path}"
 
@@ -87,6 +93,8 @@ class DeleteFileArgs(BaseModel):
 
 def delete_file(args: DeleteFileArgs) -> str:
     file = safe_path(args.path)
+    if (WORKSPACE / args.path).is_symlink():
+        return f"Cannot delete a symbolic link: {args.path}"
     if not file.is_file():
         return f"There is no file called {args.path}"
     file.unlink()

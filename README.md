@@ -8,6 +8,7 @@ The code for week 8 of the FDE Program. We build an AI agent in Python, one lect
 | --- | --- |
 | `00-starter` | The starting point: a chat page and a small server. The agent only repeats what you say.
 | `01-intro-to-agents` | Lecture 1 finished: the server sends your message to a model and returns its reply. |
+| [`my-agent`](my-agent/README.md) | Week 8 project submission with streaming chat, memory, file and web tools, context cleanup, and human approval. |
 | `02-tool-calling` | Lecture 2 finished: the agent has a tool (the date and time). The model asks for it, we run it and send back the result, once. |
 | `03-single-turn-evals` | Lecture 3 finished: evals that check which tools the model picks, and tracing with Laminar. |
 | `04-the-agent-loop` | Lecture 4 finished: the agent loops until the model stops asking for tools, and the page shows the answer as it is written. |
