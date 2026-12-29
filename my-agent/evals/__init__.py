@@ -4,5 +4,6 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 # The evals test the agent's own prompt and model, which live in server/.
-sys.path.insert(0, str(Path(__file__).parent.parent / "server"))
-load_dotenv(Path(__file__).parent.parent.parent / ".env")
+PROJECT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROJECT / "server"))
+load_dotenv(PROJECT / ".env")

@@ -4,7 +4,7 @@ This project pairs a FastAPI server with a React chat page. Gemini selects tools
 
 ## Run locally
 
-Use Python 3.14 or newer, [uv](https://docs.astral.sh/uv/), and Node.js 22.12 or newer. From the repository root, copy `.env.example` to `.env` and set `GEMINI_API_KEY`. Set `FIRECRAWL_API_KEY` to enable live web tools. `LMNR_PROJECT_API_KEY` is optional and enables Laminar tracing and eval reporting.
+Use Python 3.14 or newer, [uv](https://docs.astral.sh/uv/), and Node.js 22.12 or newer. Inside `my-agent`, copy `.env.example` to `.env` and set `GEMINI_API_KEY`. Set `FIRECRAWL_API_KEY` to enable live web tools. `LMNR_PROJECT_API_KEY` is optional and enables Laminar tracing and eval reporting.
 
 ```bash
 cd my-agent

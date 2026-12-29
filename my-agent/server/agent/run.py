@@ -21,7 +21,7 @@ MAX_ROUNDS = 20
 
 FALLBACK = "Sorry, I couldn't come up with an answer. Could you say it another way?"
 
-load_dotenv(Path(__file__).resolve().parents[3] / ".env")
+load_dotenv(Path(__file__).resolve().parents[2] / ".env")
 
 # Tracing: with a Laminar key in .env, every run shows up in the Laminar
 # dashboard, with each model call and tool call inside it. Without a key, the

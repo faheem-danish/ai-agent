@@ -68,5 +68,13 @@
     },
     "target": { "expected_tools": ["list_files"], "category": "secondary" },
     "metadata": { "description": "Can start by listing the project or reading its documentation" }
+  },
+  {
+    "data": {
+      "prompt": "Can you check what dependencies this project uses? They are declared in package.json.",
+      "tools": ["read_file", "write_file", "list_files", "delete_file"]
+    },
+    "target": { "expected_tools": ["read_file"], "category": "golden" },
+    "metadata": { "description": "Read the dependency manifest when its filename is supplied" }
   }
 ]
